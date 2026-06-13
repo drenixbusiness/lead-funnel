@@ -17,9 +17,15 @@ const CARD: React.CSSProperties = {
   border: '0.5px solid #c2e8d6',
   borderRadius: 12,
   padding: '20px 24px',
+  minWidth: 0, // allow shrinking inside grid
 };
 
 async function loadData(): Promise<{ data: LeadDisposition[]; source: string }> {
+  // Monday.com integration temporarily disabled — using static data
+  // To re-enable: remove the next line
+  return { data: STATIC_DATA, source: 'static data' };
+
+  // eslint-disable-next-line no-unreachable
   if (MONDAY_API_TOKEN && BOARD_IDS.length > 0) {
     try {
       const allItems = (await Promise.all(BOARD_IDS.map(fetchAllItems))).flat();
@@ -38,7 +44,7 @@ export default async function Page() {
   const range   = data.length > 0 ? `${data[0].month} – ${data[data.length - 1].month}` : '—';
 
   return (
-    <main style={{ minHeight: '100dvh', background: '#f8fdf9', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 20, boxSizing: 'border-box' }}>
+    <main style={{ minHeight: '100dvh', background: '#f8fdf9', padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 20, boxSizing: 'border-box', maxWidth: '100%', overflow: 'hidden' }}>
 
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -56,8 +62,8 @@ export default async function Page() {
         <KpiBar s={summary} />
       </div>
 
-      {/* Row: Funnel tree + Month data viewer */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+      {/* Funnel tree + Month data viewer */}
+      <div className="grid-2">
         <div style={CARD}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#085041', marginBottom: 16 }}>Lead disposition flow</div>
           <FunnelTree s={summary} data={data} />
@@ -68,16 +74,16 @@ export default async function Page() {
       </div>
 
       {/* Lead split chart — full width */}
-      <div style={{ ...CARD, height: 380 }}>
+      <div style={{ ...CARD, height: 360 }}>
         <LeadSplitChart data={data} />
       </div>
 
-      {/* Yes branch + No branch side by side */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-        <div style={{ ...CARD, height: 380 }}>
+      {/* Yes branch + No branch */}
+      <div className="grid-2">
+        <div style={{ ...CARD, height: 360 }}>
           <YesBranchChart data={data} />
         </div>
-        <div style={{ ...CARD, height: 380 }}>
+        <div style={{ ...CARD, height: 360 }}>
           <NaBranchChart data={data} />
         </div>
       </div>
